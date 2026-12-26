@@ -1,0 +1,51 @@
+{
+  "name": "@workspace/backend",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "codegen": "convex codegen",
+    "dev": "convex dev",
+    "lint": "eslint",
+    "format": "prettier --write \"**/*.{ts,tsx}\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "exports": {
+    "./api": {
+      "types": "./convex/_generated/api.d.ts",
+      "default": "./convex/_generated/api.js"
+    },
+    "./dataModel": "./convex/_generated/dataModel.d.ts",
+    "./schema": {
+      "types": "./convex/schema.ts",
+      "default": "./convex/schema.ts"
+    },
+    "./_generated/*": {
+      "types": "./convex/_generated/*.d.ts",
+      "default": "./convex/_generated/*.js"
+    },
+    "./convex/_generated/*": {
+      "types": "./convex/_generated/*.d.ts",
+      "default": "./convex/_generated/*.js"
+    },
+    "./convex/*": {
+      "types": "./convex/*.ts",
+      "default": "./convex/*.ts"
+    },
+    "./*": {
+      "types": "./convex/*.ts",
+      "default": "./convex/*.ts"
+    }
+  },
+  "devDependencies": {
+    "@workspace/eslint-config": "workspace:*",
+    "@workspace/typescript-config": "workspace:*",
+    "eslint": "^10",
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@convex-dev/better-auth": "0.13.1",
+    "better-auth": "1.7.32",
+    "convex": "^1.52.0"
+  }
+}
