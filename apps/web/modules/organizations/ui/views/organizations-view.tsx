@@ -24,6 +24,7 @@ import { CreateOrganizationDialog } from "@/modules/organizations/ui/components/
 export function OrganizationsView() {
   const data = useQuery(api.organizations.listMine)
   const organizations = data?.organizations ?? []
+  const limitReached = organizations.length >= 1
   const activeOrg =
     organizations.find((org) => org._id === data?.activeOrganizationId) ??
     organizations[0] ??
@@ -198,9 +199,20 @@ export function OrganizationsView() {
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>Your Organizations</CardTitle>
-                <Badge variant="outline">
-                  {organizations.length}/1 used
-                </Badge>
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline">
+                    {organizations.length}/1 used
+                  </Badge>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setCreateOpen(true)}
+                  >
+                    <Plus />
+                    New
+                  </Button>
+                </div>
               </div>
               <CardDescription>
                 Switch which workspace is currently active.
@@ -336,6 +348,7 @@ export function OrganizationsView() {
       <CreateOrganizationDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
+        limitReached={limitReached}
       />
     </div>
   )

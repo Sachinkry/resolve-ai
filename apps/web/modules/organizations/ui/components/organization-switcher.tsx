@@ -40,6 +40,7 @@ export function OrganizationSwitcher({
   const [createOpen, setCreateOpen] = React.useState(false)
 
   const organizations = data?.organizations ?? []
+  const limitReached = organizations.length >= 1
   const activeOrg =
     organizations.find((org) => org._id === data?.activeOrganizationId) ??
     organizations[0] ??
@@ -103,12 +104,15 @@ export function OrganizationSwitcher({
 
               <DropdownMenuSeparator />
 
-              {organizations.length === 0 && (
-                <DropdownMenuItem onClick={() => setCreateOpen(true)}>
-                  <Plus />
-                  <span>Create organization</span>
-                </DropdownMenuItem>
-              )}
+              <DropdownMenuItem onClick={() => setCreateOpen(true)}>
+                <Plus />
+                <span className="flex-1">Create organization</span>
+                {limitReached && (
+                  <span className="text-muted-foreground text-[11px]">
+                    1/1
+                  </span>
+                )}
+              </DropdownMenuItem>
 
               {onManageOrganizations && (
                 <DropdownMenuItem onClick={onManageOrganizations}>
@@ -124,6 +128,7 @@ export function OrganizationSwitcher({
       <CreateOrganizationDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
+        limitReached={limitReached}
       />
     </>
   )
