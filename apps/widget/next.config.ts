@@ -9,6 +9,10 @@ if (existsSync(rootEnvPath)) {
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@workspace/ui", "@workspace/math", "@workspace/backend"],
+  env: {
+    NEXT_PUBLIC_CONVEX_URL: process.env.NEXT_PUBLIC_CONVEX_URL,
+    NEXT_PUBLIC_CONVEX_SITE_URL: process.env.NEXT_PUBLIC_CONVEX_SITE_URL,
+  },
 }
 
 export default nextConfig
