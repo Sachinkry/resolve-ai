@@ -4,8 +4,9 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "codegen": "convex codegen",
-    "dev": "convex dev",
+    "codegen": "node --env-file-if-exists=../../.env.local ./node_modules/convex/bin/main.js codegen",
+    "dev": "convex dev --env-file ../../.env.local",
+    "convex:env": "node --env-file-if-exists=../../.env.local ./node_modules/convex/bin/main.js env",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit"

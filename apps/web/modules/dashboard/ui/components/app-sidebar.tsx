@@ -1,10 +1,8 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Badge } from "@workspace/ui/components/badge"
-import { Button, buttonVariants } from "@workspace/ui/components/button"
+import { Button } from "@workspace/ui/components/button"
 import {
   Sidebar,
   SidebarContent,
@@ -19,18 +17,24 @@ import {
   SidebarRail,
 } from "@workspace/ui/components/sidebar"
 import {
+  Building2,
   LayoutDashboard,
   Loader2,
   LogOut,
   MessageSquare,
   Settings,
-  Sparkles,
   Users,
 } from "lucide-react"
 
 import { authClient } from "@/lib/auth-client"
+import { OrganizationSwitcher } from "@/modules/organizations/ui/components/organization-switcher"
 
-export type DashboardTab = "overview" | "conversations" | "users" | "settings"
+export type DashboardTab =
+  | "overview"
+  | "conversations"
+  | "users"
+  | "organizations"
+  | "settings"
 
 const NAV_ITEMS: {
   id: DashboardTab
@@ -40,6 +44,7 @@ const NAV_ITEMS: {
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "conversations", label: "Conversations", icon: MessageSquare },
   { id: "users", label: "Team & Users", icon: Users },
+  { id: "organizations", label: "Organizations", icon: Building2 },
   { id: "settings", label: "Settings", icon: Settings },
 ]
 
@@ -58,24 +63,15 @@ export type SidebarUser = {
   image?: string | null
 }
 
-export type DemoQuotaInfo = {
-  isDemo: boolean
-  used: number
-  limit: number | null
-  remaining: number | null
-}
-
 /** Authenticated workspace sidebar synced with the main dashboard tabs. */
 export function AppSidebar({
   activeTab,
   onTabChange,
   user,
-  demoQuota,
 }: {
   activeTab: DashboardTab
   onTabChange: (tab: DashboardTab) => void
   user?: SidebarUser | null
-  demoQuota?: DemoQuotaInfo | null
 }) {
   const router = useRouter()
   const [isSigningOut, setIsSigningOut] = React.useState(false)
@@ -86,7 +82,6 @@ export function AppSidebar({
       await authClient.signOut({
         fetchOptions: {
           onSuccess: () => {
-            router.replace("/sign-in")
             router.refresh()
           },
         },
@@ -99,21 +94,9 @@ export function AppSidebar({
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" onClick={() => onTabChange("overview")}>
-              <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
-                <Sparkles className="size-4" />
-              </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">Resolve AI</span>
-                <span className="text-muted-foreground truncate text-xs">
-                  Support Workspace
-                </span>
-              </div>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <OrganizationSwitcher
+          onManageOrganizations={() => onTabChange("organizations")}
+        />
       </SidebarHeader>
 
       <SidebarContent>
@@ -142,32 +125,6 @@ export function AppSidebar({
       </SidebarContent>
 
       <SidebarFooter>
-        {demoQuota?.isDemo && (
-          <div className="bg-sidebar-accent/70 flex flex-col gap-1.5 rounded-lg p-2.5 text-xs group-data-[collapsible=icon]:hidden">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-medium">Demo Guest</span>
-              <Badge variant="secondary">
-                {demoQuota.remaining}/{demoQuota.limit} left
-              </Badge>
-            </div>
-            <p className="text-muted-foreground">
-              {demoQuota.remaining === 0
-                ? "Action limit reached."
-                : "Isolated guest session."}
-            </p>
-            <Link
-              href="/sign-up"
-              className={buttonVariants({
-                variant: "outline",
-                size: "xs",
-                className: "mt-0.5 w-full",
-              })}
-            >
-              Create free account
-            </Link>
-          </div>
-        )}
-
         <div className="flex items-center gap-2 p-1 group-data-[collapsible=icon]:justify-center">
           {user?.image ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -186,7 +143,7 @@ export function AppSidebar({
             <p className="truncate text-sm font-medium">
               {user?.name || "Signed in"}
             </p>
-            {user?.email && !demoQuota?.isDemo && (
+            {user?.email && (
               <p className="text-muted-foreground truncate text-xs">
                 {user.email}
               </p>

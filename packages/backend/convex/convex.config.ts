@@ -8,8 +8,6 @@ const app = defineApp({
     BETTER_AUTH_SECRET: v.optional(v.string()),
     GOOGLE_CLIENT_ID: v.optional(v.string()),
     GOOGLE_CLIENT_SECRET: v.optional(v.string()),
-    GITHUB_CLIENT_ID: v.optional(v.string()),
-    GITHUB_CLIENT_SECRET: v.optional(v.string()),
   },
 })
 app.use(betterAuth)

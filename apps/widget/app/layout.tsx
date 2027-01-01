@@ -1,8 +1,14 @@
+import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 
 import "@workspace/ui/globals.css"
 import { Providers } from "@/components/providers"
 import { cn } from "@workspace/ui/lib/utils"
+
+export const metadata: Metadata = {
+  title: "Resolve AI Widget",
+  description: "Embeddable customer support widget",
+}
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'})
 
