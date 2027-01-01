@@ -127,6 +127,8 @@ export const listMine = query({
   },
 })
 
+export const MAX_ORGS_PER_USER = 1
+
 /** Create a new organization, add the creator as owner, and make it active. */
 export const create = mutation({
   args: {
@@ -135,6 +137,18 @@ export const create = mutation({
   },
   handler: async (ctx, args) => {
     const user = await authComponent.getAuthUser(ctx)
+
+    const existingMembership = await ctx.db
+      .query("organizationMembers")
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .first()
+
+    if (existingMembership) {
+      throw new ConvexError(
+        "Organization limit reached (1 organization per user for now).",
+      )
+    }
+
     const name = args.name.trim()
     if (name.length < 2 || name.length > 60) {
       throw new ConvexError(

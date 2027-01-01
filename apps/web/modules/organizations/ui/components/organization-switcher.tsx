@@ -103,10 +103,12 @@ export function OrganizationSwitcher({
 
               <DropdownMenuSeparator />
 
-              <DropdownMenuItem onClick={() => setCreateOpen(true)}>
-                <Plus />
-                <span>Create organization</span>
-              </DropdownMenuItem>
+              {organizations.length === 0 && (
+                <DropdownMenuItem onClick={() => setCreateOpen(true)}>
+                  <Plus />
+                  <span>Create organization</span>
+                </DropdownMenuItem>
+              )}
 
               {onManageOrganizations && (
                 <DropdownMenuItem onClick={onManageOrganizations}>

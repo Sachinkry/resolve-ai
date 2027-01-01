@@ -198,15 +198,9 @@ export function OrganizationsView() {
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>Your Organizations</CardTitle>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setCreateOpen(true)}
-                >
-                  <Plus />
-                  New
-                </Button>
+                <Badge variant="outline">
+                  {organizations.length}/1 used
+                </Badge>
               </div>
               <CardDescription>
                 Switch which workspace is currently active.
