@@ -18,7 +18,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ### Environment Variables
 - Use a single root `.env.local` for all workspaces (`apps/web`, `apps/widget`, `packages/backend`). Do not scatter per-app `.env.local` files.
-- Store Convex backend secrets and OAuth keys on Convex (`pnpm --filter @workspace/backend env set <KEY> <VALUE>`) and document all keys in `.env.example`.
+- Store Convex backend secrets and OAuth keys on Convex (`pnpm --filter @workspace/backend run convex:env set <KEY> <VALUE>`) and document all keys in `.env.example`.
 
 ### Git Workflow
 - Every new feature or change must be done in a new branch and pushed to GitHub. Do **not** open or merge a PR unless explicitly instructed by the user; when instructed, check CodeRabbit / PR checks before merging into `main`.
