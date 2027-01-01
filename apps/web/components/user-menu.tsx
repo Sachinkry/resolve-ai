@@ -35,7 +35,6 @@ export function UserMenu({
       await authClient.signOut({
         fetchOptions: {
           onSuccess: () => {
-            router.replace("/sign-in")
             router.refresh()
           },
         },

@@ -7,7 +7,10 @@ import { authComponent } from "./auth"
 export const getMany = query({
   args: {},
   handler: async (ctx) => {
-    const user = await authComponent.getAuthUser(ctx)
+    const user = await authComponent.safeGetAuthUser(ctx)
+    if (!user) {
+      return []
+    }
     return await ctx.db
       .query("users")
       .withIndex("by_owner", (q) => q.eq("ownerId", user._id))

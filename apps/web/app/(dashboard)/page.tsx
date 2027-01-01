@@ -33,7 +33,6 @@ import {
 } from "lucide-react"
 
 import { AppSidebar, type DashboardTab } from "@/components/app-sidebar"
-import { AuthGuard } from "@/components/auth-guard"
 import { UserMenu } from "@/components/user-menu"
 
 const TAB_TITLES: Record<DashboardTab, string> = {
@@ -43,9 +42,9 @@ const TAB_TITLES: Record<DashboardTab, string> = {
   settings: "Settings",
 }
 
-function DashboardContent() {
+export default function Page() {
   const currentUser = useQuery(api.auth.getCurrentUser)
-  const users = useQuery(api.users.getMany)
+  const users = useQuery(api.users.getMany, currentUser ? {} : "skip")
   const addUser = useMutation(api.users.add)
   const [activeTab, setActiveTab] = React.useState<DashboardTab>("overview")
   const [name, setName] = React.useState("")
@@ -227,13 +226,5 @@ function DashboardContent() {
         </main>
       </SidebarInset>
     </SidebarProvider>
-  )
-}
-
-export default function Page() {
-  return (
-    <AuthGuard>
-      <DashboardContent />
-    </AuthGuard>
   )
 }

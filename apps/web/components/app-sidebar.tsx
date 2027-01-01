@@ -75,7 +75,6 @@ export function AppSidebar({
       await authClient.signOut({
         fetchOptions: {
           onSuccess: () => {
-            router.replace("/sign-in")
             router.refresh()
           },
         },
