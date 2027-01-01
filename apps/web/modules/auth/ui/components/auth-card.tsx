@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { api } from "@workspace/backend/convex/_generated/api"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
+import { captureException } from "@workspace/ui/lib/error-tracking"
 import { useQuery } from "convex/react"
 import { Loader2 } from "lucide-react"
 
@@ -53,7 +54,8 @@ export function AuthCard({ mode }: { mode: AuthMode }) {
 
       router.push("/")
       router.refresh()
-    } catch {
+    } catch (err) {
+      captureException(err, { action: isSignUp ? "auth:signUp" : "auth:signIn" })
       setError("Unable to reach the auth server. Check your Convex env setup.")
     } finally {
       setIsPending(false)
@@ -74,7 +76,8 @@ export function AuthCard({ mode }: { mode: AuthMode }) {
         setError(result.error.message ?? "Failed to sign in with Google.")
         setIsGooglePending(false)
       }
-    } catch {
+    } catch (err) {
+      captureException(err, { action: "auth:googleSignIn" })
       setError("Unable to start Google sign-in.")
       setIsGooglePending(false)
     }

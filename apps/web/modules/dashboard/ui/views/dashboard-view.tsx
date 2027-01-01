@@ -25,6 +25,7 @@ import {
   TabsTrigger,
 } from "@workspace/ui/components/tabs"
 import { useMutation, useQuery } from "convex/react"
+import { captureException } from "@workspace/ui/lib/error-tracking"
 import {
   LayoutDashboard,
   MessageSquare,
@@ -65,7 +66,8 @@ export function DashboardView() {
     try {
       await addUser({ name: trimmed })
       setName("")
-    } catch {
+    } catch (err) {
+      captureException(err, { action: "users:add" })
       setError("Failed to add user. Please try again.")
     } finally {
       setIsPending(false)
