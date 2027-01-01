@@ -40,11 +40,9 @@ export function OrganizationSwitcher({
   const [createOpen, setCreateOpen] = React.useState(false)
 
   const organizations = data?.organizations ?? []
-  const limitReached = organizations.length >= 1
-  const activeOrg =
-    organizations.find((org) => org._id === data?.activeOrganizationId) ??
-    organizations[0] ??
-    null
+  const maxOrgs = data?.maxOrganizations ?? 1
+  const limitReached = organizations.length >= maxOrgs
+  const activeOrg = data?.activeOrganization ?? null
 
   async function handleSelect(organizationId: Id<"organizations">) {
     try {

@@ -60,12 +60,7 @@ export function DashboardView() {
   const [error, setError] = React.useState<string | null>(null)
   const [isPending, setIsPending] = React.useState(false)
 
-  const activeOrg =
-    orgData?.organizations.find(
-      (org) => org._id === orgData.activeOrganizationId,
-    ) ??
-    orgData?.organizations[0] ??
-    null
+  const activeOrg = orgData?.activeOrganization ?? null
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()

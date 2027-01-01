@@ -24,11 +24,9 @@ import { CreateOrganizationDialog } from "@/modules/organizations/ui/components/
 export function OrganizationsView() {
   const data = useQuery(api.organizations.listMine)
   const organizations = data?.organizations ?? []
-  const limitReached = organizations.length >= 1
-  const activeOrg =
-    organizations.find((org) => org._id === data?.activeOrganizationId) ??
-    organizations[0] ??
-    null
+  const maxOrgs = data?.maxOrganizations ?? 1
+  const limitReached = organizations.length >= maxOrgs
+  const activeOrg = data?.activeOrganization ?? null
 
   const members = useQuery(
     api.organizations.listMembers,
@@ -201,7 +199,7 @@ export function OrganizationsView() {
                 <CardTitle>Your Organizations</CardTitle>
                 <div className="flex items-center gap-2">
                   <Badge variant="outline">
-                    {organizations.length}/1 used
+                    {organizations.length}/{maxOrgs} used
                   </Badge>
                   <Button
                     type="button"

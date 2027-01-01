@@ -94,7 +94,12 @@ export const listMine = query({
   handler: async (ctx) => {
     const user = await authComponent.safeGetAuthUser(ctx)
     if (!user) {
-      return { organizations: [], activeOrganizationId: null }
+      return {
+        organizations: [],
+        activeOrganizationId: null,
+        activeOrganization: null,
+        maxOrganizations: MAX_ORGS_PER_USER,
+      }
     }
 
     const memberships = await ctx.db
@@ -119,10 +124,16 @@ export const listMine = query({
       (item): item is NonNullable<typeof item> => item !== null,
     )
     const activeId = await getActiveOrganizationId(ctx, user._id)
+    const activeOrganization =
+      organizations.find((org) => org._id === activeId) ??
+      organizations[0] ??
+      null
 
     return {
       organizations,
-      activeOrganizationId: activeId,
+      activeOrganizationId: activeOrganization?._id ?? null,
+      activeOrganization,
+      maxOrganizations: MAX_ORGS_PER_USER,
     }
   },
 })
