@@ -1,5 +1,5 @@
-import { AuthCard } from "@/components/auth-card"
+import { SignUpView } from "@/modules/auth/ui/views/sign-up-view"
 
 export default function SignUpPage() {
-  return <AuthCard mode="sign-up" />
+  return <SignUpView />
 }

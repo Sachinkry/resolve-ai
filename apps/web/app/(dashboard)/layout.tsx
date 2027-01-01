@@ -1,11 +1,11 @@
 import * as React from "react"
 
-import { AuthGuard } from "@/components/auth-guard"
+import { DashboardLayout } from "@/modules/dashboard/ui/layouts/dashboard-layout"
 
-export default function DashboardLayout({
+export default function Layout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  return <AuthGuard>{children}</AuthGuard>
+  return <DashboardLayout>{children}</DashboardLayout>
 }

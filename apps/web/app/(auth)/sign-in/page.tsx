@@ -1,5 +1,5 @@
-import { AuthCard } from "@/components/auth-card"
+import { SignInView } from "@/modules/auth/ui/views/sign-in-view"
 
 export default function SignInPage() {
-  return <AuthCard mode="sign-in" />
+  return <SignInView />
 }

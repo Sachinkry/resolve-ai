@@ -5,8 +5,9 @@ import { api } from "@workspace/backend/convex/_generated/api"
 import { useConvexAuth, useQuery } from "convex/react"
 import { Loader2 } from "lucide-react"
 
-import { AuthCard } from "@/components/auth-card"
 import { authClient } from "@/lib/auth-client"
+import { AuthCard } from "@/modules/auth/ui/components/auth-card"
+import { AuthLayout } from "@/modules/auth/ui/layouts/auth-layout"
 
 /** Renders the sign-in card when signed out, or protected children when authenticated. */
 export function AuthGuard({ children }: { children: React.ReactNode }) {
@@ -26,17 +27,17 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   if (isChecking) {
     return (
-      <main className="flex min-h-svh items-center justify-center p-6">
+      <AuthLayout>
         <Loader2 className="text-muted-foreground size-5 animate-spin" />
-      </main>
+      </AuthLayout>
     )
   }
 
   if (!isAllowed) {
     return (
-      <main className="flex min-h-svh items-center justify-center p-6">
+      <AuthLayout>
         <AuthCard mode="sign-in" />
-      </main>
+      </AuthLayout>
     )
   }
 
