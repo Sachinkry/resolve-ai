@@ -13,7 +13,7 @@ import { authClient } from "@/lib/auth-client"
 
 type AuthMode = "sign-in" | "sign-up"
 
-/** Clerk-style email/password and optional OAuth authentication card. */
+/** Email/password and Google OAuth authentication card. */
 export function AuthCard({ mode }: { mode: AuthMode }) {
   const router = useRouter()
   const providers = useQuery(api.auth.getAuthProviders)
@@ -22,13 +22,10 @@ export function AuthCard({ mode }: { mode: AuthMode }) {
   const [password, setPassword] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
   const [isPending, setIsPending] = React.useState(false)
-  const [pendingAction, setPendingAction] = React.useState<
-    "google" | "github" | "demo" | null
-  >(null)
+  const [isGooglePending, setIsGooglePending] = React.useState(false)
 
   const isSignUp = mode === "sign-up"
-  const hasSocialProviders = Boolean(providers?.google || providers?.github)
-  const isBusy = isPending || pendingAction !== null
+  const isBusy = isPending || isGooglePending
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -63,48 +60,23 @@ export function AuthCard({ mode }: { mode: AuthMode }) {
     }
   }
 
-  async function handleSocialSignIn(provider: "google" | "github") {
+  async function handleGoogleSignIn() {
     setError(null)
-    setPendingAction(provider)
+    setIsGooglePending(true)
 
     try {
       const result = await authClient.signIn.social({
-        provider,
+        provider: "google",
         callbackURL: "/",
       })
 
       if (result?.error) {
-        setError(result.error.message ?? `Failed to sign in with ${provider}.`)
-        setPendingAction(null)
+        setError(result.error.message ?? "Failed to sign in with Google.")
+        setIsGooglePending(false)
       }
     } catch {
-      setError(`Unable to start ${provider} sign-in.`)
-      setPendingAction(null)
-    }
-  }
-
-  async function handleDemoSignIn() {
-    setError(null)
-    setPendingAction("demo")
-
-    try {
-      const result = await authClient.signIn.anonymous()
-
-      if (result?.error) {
-        setError(
-          result.error.status === 429
-            ? "Too many demo sessions started from this IP. Please try again later or create a free account."
-            : (result.error.message ?? "Demo access is currently unavailable."),
-        )
-        setPendingAction(null)
-        return
-      }
-
-      router.push("/")
-      router.refresh()
-    } catch {
-      setError("Unable to start a demo session. Please try again later.")
-      setPendingAction(null)
+      setError("Unable to start Google sign-in.")
+      setIsGooglePending(false)
     }
   }
 
@@ -121,38 +93,18 @@ export function AuthCard({ mode }: { mode: AuthMode }) {
         </p>
       </div>
 
-      {hasSocialProviders && (
+      {providers?.google && (
         <>
-          <div className="flex flex-col gap-2">
-            {providers?.google && (
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full"
-                disabled={isBusy}
-                onClick={() => handleSocialSignIn("google")}
-              >
-                {pendingAction === "google" && (
-                  <Loader2 className="animate-spin" />
-                )}
-                Continue with Google
-              </Button>
-            )}
-            {providers?.github && (
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full"
-                disabled={isBusy}
-                onClick={() => handleSocialSignIn("github")}
-              >
-                {pendingAction === "github" && (
-                  <Loader2 className="animate-spin" />
-                )}
-                Continue with GitHub
-              </Button>
-            )}
-          </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            disabled={isBusy}
+            onClick={handleGoogleSignIn}
+          >
+            {isGooglePending && <Loader2 className="animate-spin" />}
+            Continue with Google
+          </Button>
           <div className="my-5 flex items-center gap-3">
             <span className="bg-border h-px flex-1" />
             <span className="text-muted-foreground text-xs uppercase">or</span>
@@ -184,7 +136,7 @@ export function AuthCard({ mode }: { mode: AuthMode }) {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="you@example.com"
+            placeholder="you@gmail.com"
           />
         </label>
 
@@ -212,28 +164,6 @@ export function AuthCard({ mode }: { mode: AuthMode }) {
           {isSignUp ? "Create account" : "Sign in"}
         </Button>
       </form>
-
-      <div className="my-5 flex items-center gap-3">
-        <span className="bg-border h-px flex-1" />
-        <span className="text-muted-foreground text-xs uppercase">or</span>
-        <span className="bg-border h-px flex-1" />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Button
-          type="button"
-          variant="secondary"
-          className="w-full"
-          disabled={isBusy}
-          onClick={handleDemoSignIn}
-        >
-          {pendingAction === "demo" && <Loader2 className="animate-spin" />}
-          Continue as Demo Guest
-        </Button>
-        <p className="text-muted-foreground text-center text-xs">
-          Isolated guest session · limited to 5 actions &amp; 3 sessions/hour
-        </p>
-      </div>
 
       <p className="text-muted-foreground mt-6 text-center text-sm">
         {isSignUp ? "Already have an account? " : "Don't have an account? "}

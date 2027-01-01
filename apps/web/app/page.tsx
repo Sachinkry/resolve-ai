@@ -1,10 +1,9 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import { api } from "@workspace/backend/convex/_generated/api"
 import { Badge } from "@workspace/ui/components/badge"
-import { Button, buttonVariants } from "@workspace/ui/components/button"
+import { Button } from "@workspace/ui/components/button"
 import {
   Card,
   CardContent,
@@ -26,7 +25,6 @@ import {
   TabsTrigger,
 } from "@workspace/ui/components/tabs"
 import { useMutation, useQuery } from "convex/react"
-import { ConvexError } from "convex/values"
 import {
   LayoutDashboard,
   MessageSquare,
@@ -47,17 +45,12 @@ const TAB_TITLES: Record<DashboardTab, string> = {
 
 function DashboardContent() {
   const currentUser = useQuery(api.auth.getCurrentUser)
-  const demoQuota = useQuery(api.demo.getQuota)
   const users = useQuery(api.users.getMany)
   const addUser = useMutation(api.users.add)
   const [activeTab, setActiveTab] = React.useState<DashboardTab>("overview")
   const [name, setName] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
   const [isPending, setIsPending] = React.useState(false)
-
-  const isQuotaExhausted = Boolean(
-    demoQuota?.isDemo && demoQuota.remaining === 0,
-  )
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -69,14 +62,8 @@ function DashboardContent() {
     try {
       await addUser({ name: trimmed })
       setName("")
-    } catch (err) {
-      if (err instanceof ConvexError) {
-        setError(
-          typeof err.data === "string" ? err.data : "Action limit reached.",
-        )
-      } else {
-        setError("Failed to add user. Please try again.")
-      }
+    } catch {
+      setError("Failed to add user. Please try again.")
     } finally {
       setIsPending(false)
     }
@@ -88,7 +75,6 @@ function DashboardContent() {
         activeTab={activeTab}
         onTabChange={setActiveTab}
         user={currentUser}
-        demoQuota={demoQuota}
       />
 
       <SidebarInset>
@@ -99,15 +85,7 @@ function DashboardContent() {
             <h1 className="text-sm font-semibold">{TAB_TITLES[activeTab]}</h1>
           </div>
 
-          <div className="flex items-center gap-2">
-            {demoQuota?.isDemo ? (
-              <Badge variant="secondary">
-                Demo · {demoQuota.remaining}/{demoQuota.limit} actions left
-              </Badge>
-            ) : (
-              <Badge variant="outline">Authenticated</Badge>
-            )}
-          </div>
+          <Badge variant="outline">Authenticated</Badge>
         </header>
 
         <main className="flex flex-1 flex-col gap-6 p-6">
@@ -139,15 +117,11 @@ function DashboardContent() {
               <div className="grid gap-4 md:grid-cols-3">
                 <Card>
                   <CardHeader>
-                    <CardDescription>Account Mode</CardDescription>
-                    <CardTitle>
-                      {demoQuota?.isDemo ? "Demo Guest" : "Standard"}
-                    </CardTitle>
+                    <CardDescription>Account</CardDescription>
+                    <CardTitle>{currentUser?.name || "Signed in"}</CardTitle>
                   </CardHeader>
                   <CardContent className="text-muted-foreground text-xs">
-                    {demoQuota?.isDemo
-                      ? `${demoQuota.remaining} of ${demoQuota.limit} demo actions remaining.`
-                      : "Full access with persistent data."}
+                    {currentUser?.email || "Authenticated session"}
                   </CardContent>
                 </Card>
 
@@ -212,17 +186,12 @@ function DashboardContent() {
                   <form onSubmit={handleSubmit} className="flex gap-2">
                     <Input
                       value={name}
-                      disabled={isQuotaExhausted}
                       onChange={(event) => setName(event.target.value)}
-                      placeholder={
-                        isQuotaExhausted
-                          ? "Demo limit reached"
-                          : "Enter user name..."
-                      }
+                      placeholder="Enter user name..."
                     />
                     <Button
                       type="submit"
-                      disabled={isPending || !name.trim() || isQuotaExhausted}
+                      disabled={isPending || !name.trim()}
                     >
                       Add User
                     </Button>
@@ -250,22 +219,7 @@ function DashboardContent() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-4">
-                  {currentUser && (
-                    <UserMenu user={currentUser} demoQuota={demoQuota} />
-                  )}
-                  {demoQuota?.isDemo && (
-                    <div className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm">
-                      <span className="text-muted-foreground">
-                        Upgrade from Demo Guest to keep unlimited access.
-                      </span>
-                      <Link
-                        href="/sign-up"
-                        className={buttonVariants({ size: "sm" })}
-                      >
-                        Sign up
-                      </Link>
-                    </div>
-                  )}
+                  {currentUser && <UserMenu user={currentUser} />}
                 </CardContent>
               </Card>
             </TabsContent>

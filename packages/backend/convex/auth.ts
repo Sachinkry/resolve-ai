@@ -4,42 +4,14 @@ import {
   type GenericCtx,
 } from "@convex-dev/better-auth"
 import { convex } from "@convex-dev/better-auth/plugins"
-import { isRunMutationCtx } from "@convex-dev/better-auth/utils"
 import { betterAuth } from "better-auth/minimal"
-import { anonymous } from "better-auth/plugins"
 
-import { components, internal } from "./_generated/api"
+import { components } from "./_generated/api"
 import type { DataModel } from "./_generated/dataModel"
 import { env, query } from "./_generated/server"
 import authConfig from "./auth.config"
 
 const siteUrl = env.SITE_URL ?? "http://localhost:3000"
-
-function getSocialProviders() {
-  const googleClientId = env.GOOGLE_CLIENT_ID
-  const googleClientSecret = env.GOOGLE_CLIENT_SECRET
-  const githubClientId = env.GITHUB_CLIENT_ID
-  const githubClientSecret = env.GITHUB_CLIENT_SECRET
-
-  return {
-    ...(googleClientId && googleClientSecret
-      ? {
-          google: {
-            clientId: googleClientId,
-            clientSecret: googleClientSecret,
-          },
-        }
-      : {}),
-    ...(githubClientId && githubClientSecret
-      ? {
-          github: {
-            clientId: githubClientId,
-            clientSecret: githubClientSecret,
-          },
-        }
-      : {}),
-  }
-}
 
 export const authComponent = createClient<DataModel>(components.betterAuth)
 
@@ -47,6 +19,9 @@ export const authComponent = createClient<DataModel>(components.betterAuth)
 export const createAuth: CreateAuth<DataModel> = (
   ctx: GenericCtx<DataModel>,
 ) => {
+  const googleClientId = env.GOOGLE_CLIENT_ID
+  const googleClientSecret = env.GOOGLE_CLIENT_SECRET
+
   return betterAuth({
     baseURL: siteUrl,
     trustedOrigins: [siteUrl],
@@ -55,38 +30,17 @@ export const createAuth: CreateAuth<DataModel> = (
       enabled: true,
       requireEmailVerification: false,
     },
-    socialProviders: getSocialProviders(),
-    rateLimit: {
-      enabled: true,
-      storage: "database",
-      window: 60,
-      max: 60,
-      customRules: {
-        "/sign-in/anonymous": {
-          window: 3600,
-          max: 3,
-        },
-      },
-    },
-    databaseHooks: {
-      user: {
-        create: {
-          before: async (user) => {
-            if (user.isAnonymous && isRunMutationCtx(ctx)) {
-              await ctx.runMutation(internal.demo.reserveDemoSlot, {})
-            }
-            return { data: user }
+    ...(googleClientId && googleClientSecret
+      ? {
+          socialProviders: {
+            google: {
+              clientId: googleClientId,
+              clientSecret: googleClientSecret,
+            },
           },
-        },
-      },
-    },
-    plugins: [
-      anonymous({
-        emailDomainName: "demo.resolve-ai.invalid",
-        generateName: () => "Demo Guest",
-      }),
-      convex({ authConfig }),
-    ],
+        }
+      : {}),
+    plugins: [convex({ authConfig })],
   })
 }
 
@@ -98,13 +52,12 @@ export const getCurrentUser = query({
   },
 })
 
-/** Report which optional OAuth providers have credentials configured. */
+/** Report whether Google OAuth credentials are configured. */
 export const getAuthProviders = query({
   args: {},
   handler: async () => {
     return {
       google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
-      github: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET),
     }
   },
 })

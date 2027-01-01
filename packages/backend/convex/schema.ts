@@ -11,13 +11,4 @@ export default defineSchema({
     author: v.union(v.literal("customer"), v.literal("ai"), v.literal("human")),
     body: v.string(),
   }).index("by_conversation", ["conversationId"]),
-  demoUsage: defineTable({
-    userId: v.string(),
-    actionCount: v.number(),
-  }).index("by_userId", ["userId"]),
-  demoRateLimits: defineTable({
-    key: v.string(),
-    count: v.number(),
-    windowStart: v.number(),
-  }).index("by_key", ["key"]),
 })
