@@ -21,4 +21,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Store Convex backend secrets and OAuth keys on Convex (`pnpm --filter @workspace/backend env set <KEY> <VALUE>`) and document all keys in `.env.example`.
 
 ### Git Workflow
-- Every new feature or change must be done in a new branch, pushed to GitHub, reviewed (including CodeRabbit / PR checks), and merged into `main` after review.
+- Every new feature or change must be done in a new branch and pushed to GitHub. Do **not** open or merge a PR unless explicitly instructed by the user; when instructed, check CodeRabbit / PR checks before merging into `main`.
