@@ -27,6 +27,7 @@ import {
 import { useMutation, useQuery } from "convex/react"
 import { captureException } from "@workspace/ui/lib/error-tracking"
 import {
+  Building2,
   LayoutDashboard,
   MessageSquare,
   Settings,
@@ -38,23 +39,33 @@ import {
   AppSidebar,
   type DashboardTab,
 } from "@/modules/dashboard/ui/components/app-sidebar"
+import { OrganizationsView } from "@/modules/organizations/ui/views/organizations-view"
 
 const TAB_TITLES: Record<DashboardTab, string> = {
   overview: "Overview",
   conversations: "Conversations",
   users: "Team & Users",
+  organizations: "Organizations",
   settings: "Settings",
 }
 
 /** Main authenticated dashboard view with synced sidebar and tabs. */
 export function DashboardView() {
   const currentUser = useQuery(api.auth.getCurrentUser)
+  const orgData = useQuery(api.organizations.listMine)
   const users = useQuery(api.users.getMany, currentUser ? {} : "skip")
   const addUser = useMutation(api.users.add)
   const [activeTab, setActiveTab] = React.useState<DashboardTab>("overview")
   const [name, setName] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
   const [isPending, setIsPending] = React.useState(false)
+
+  const activeOrg =
+    orgData?.organizations.find(
+      (org) => org._id === orgData.activeOrganizationId,
+    ) ??
+    orgData?.organizations[0] ??
+    null
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -90,7 +101,9 @@ export function DashboardView() {
             <h1 className="text-sm font-semibold">{TAB_TITLES[activeTab]}</h1>
           </div>
 
-          <Badge variant="outline">Authenticated</Badge>
+          <Badge variant="outline">
+            {activeOrg ? activeOrg.name : "Personal Workspace"}
+          </Badge>
         </header>
 
         <main className="flex flex-1 flex-col gap-6 p-6">
@@ -111,6 +124,10 @@ export function DashboardView() {
               <TabsTrigger value="users">
                 <Users />
                 Team &amp; Users
+              </TabsTrigger>
+              <TabsTrigger value="organizations">
+                <Building2 />
+                Organizations
               </TabsTrigger>
               <TabsTrigger value="settings">
                 <Settings />
@@ -162,6 +179,10 @@ export function DashboardView() {
                   </CardContent>
                 </Card>
               </div>
+            </TabsContent>
+
+            <TabsContent value="organizations" className="mt-4">
+              <OrganizationsView />
             </TabsContent>
 
             <TabsContent value="conversations" className="mt-4">

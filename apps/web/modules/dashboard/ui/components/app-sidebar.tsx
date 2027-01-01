@@ -17,18 +17,24 @@ import {
   SidebarRail,
 } from "@workspace/ui/components/sidebar"
 import {
+  Building2,
   LayoutDashboard,
   Loader2,
   LogOut,
   MessageSquare,
   Settings,
-  Sparkles,
   Users,
 } from "lucide-react"
 
 import { authClient } from "@/lib/auth-client"
+import { OrganizationSwitcher } from "@/modules/organizations/ui/components/organization-switcher"
 
-export type DashboardTab = "overview" | "conversations" | "users" | "settings"
+export type DashboardTab =
+  | "overview"
+  | "conversations"
+  | "users"
+  | "organizations"
+  | "settings"
 
 const NAV_ITEMS: {
   id: DashboardTab
@@ -38,6 +44,7 @@ const NAV_ITEMS: {
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "conversations", label: "Conversations", icon: MessageSquare },
   { id: "users", label: "Team & Users", icon: Users },
+  { id: "organizations", label: "Organizations", icon: Building2 },
   { id: "settings", label: "Settings", icon: Settings },
 ]
 
@@ -87,21 +94,9 @@ export function AppSidebar({
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" onClick={() => onTabChange("overview")}>
-              <div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
-                <Sparkles className="size-4" />
-              </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">Resolve AI</span>
-                <span className="text-muted-foreground truncate text-xs">
-                  Support Workspace
-                </span>
-              </div>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <OrganizationSwitcher
+          onManageOrganizations={() => onTabChange("organizations")}
+        />
       </SidebarHeader>
 
       <SidebarContent>
